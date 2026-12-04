@@ -1,0 +1,568 @@
+chat.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch Up</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #10131c;
+    color: white;
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+input {
+    background: #252c3e;
+    color: white;
+    border: 1px solid #39445c;
+    padding: 14px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #579bff;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* REGISTRATION */
+
+#registration {
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.register-box {
+    background: #1b2030;
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.logo {
+    color: #65a9ff;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aab2c5;
+    margin-bottom: 30px;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.step h2 {
+    margin-bottom: 20px;
+}
+
+.step input {
+    margin-bottom: 15px;
+}
+
+.primary {
+    background: #3989f5;
+    color: white;
+    width: 100%;
+}
+
+.error {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* CHAT */
+
+#chatScreen {
+    height: 100dvh;
+    flex-direction: column;
+    max-width: 650px;
+    margin: auto;
+    background: #151a27;
+}
+
+.header {
+    padding: 17px;
+    background: #1b2030;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #30394d;
+}
+
+.header h2 {
+    color: #65a9ff;
+}
+
+.status {
+    color: #65dc91;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.profile {
+    padding: 25px 15px;
+    text-align: center;
+    background: #1b2030;
+    border-bottom: 1px solid #30394d;
+}
+
+.avatar {
+    width: 70px;
+    height: 70px;
+    background: #3989f5;
+    border-radius: 50%;
+    margin: auto auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.profile h3 {
+    font-size: 20px;
+}
+
+.profile p {
+    color: #aab2c5;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.welcome {
+    text-align: center;
+    color: #9ca9c0;
+    font-size: 13px;
+    margin: auto 0;
+    line-height: 1.8;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 14px;
+    max-width: 80%;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.received {
+    background: #293247;
+    align-self: flex-start;
+}
+
+.sent {
+    background: #2878e5;
+    align-self: flex-end;
+}
+
+.chat-controls {
+    padding: 12px;
+    background: #1b2030;
+    border-top: 1px solid #30394d;
+}
+
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.input-row input {
+    min-width: 0;
+}
+
+.send {
+    background: #3989f5;
+    color: white;
+    padding: 0 20px;
+}
+
+.bottom-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.skip {
+    background: #343d51;
+    color: white;
+    flex: 1;
+}
+
+.report {
+    background: #542c38;
+    color: white;
+}
+
+.empty {
+    text-align: center;
+    color: #aab2c5;
+    margin: auto;
+    padding: 25px;
+    line-height: 1.8;
+}
+
+@media(max-width: 400px) {
+    .register-box {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGISTRATION -->
+
+<section id="registration" class="screen active">
+    <div class="register-box">
+
+        <h1 class="logo">Catch Up</h1>
+        <p class="subtitle">Meet people. Make connections.</p>
+
+        <div class="step active" id="step1">
+            <h2>Enter your name</h2>
+            <input id="name" maxlength="30"
+                   placeholder="Your name">
+            <button class="primary" onclick="nextStep(1)">
+                Continue
+            </button>
+            <p class="error" id="error1"></p>
+        </div>
+
+        <div class="step" id="step2">
+            <h2>How old are you?</h2>
+            <input id="age" type="number"
+                   min="18"
+                   placeholder="Enter Your age">
+            <button class="primary" onclick="nextStep(2)">
+                Continue
+            </button>
+            <p class="error" id="error2"></p>
+        </div>
+
+        <div class="step" id="step3">
+            <h2>Where are you from?</h2>
+            <input id="location"
+                   maxlength="60"
+                   placeholder="City or region (not your address)">
+            <button class="primary" onclick="finishRegistration()">
+                Enter Catch Up
+            </button>
+            <p class="error" id="error3"></p>
+        </div>
+
+    </div>
+</section>
+
+<!-- CHAT SCREEN -->
+
+<section id="chatScreen" class="screen">
+
+    <header class="header">
+        <h2>Catch Up</h2>
+        <span style="color:#aab2c5;font-size:12px">
+            CHAT MATCH
+        </span>
+    </header>
+
+    <div class="profile" id="profile">
+        <div class="avatar" id="avatar">?</div>
+        <h3 id="partnerName">Finding someone...</h3>
+        <p id="partnerInfo">Please wait</p>
+        <div class="status" id="partnerStatus">
+            ● Searching
+        </div>
+    </div>
+
+    <div class="chat-area" id="messages">
+        <div class="welcome">
+            Welcome to Catch Up!<br>
+            Find someone and start a conversation.
+        </div>
+    </div>
+
+    <div class="chat-controls">
+
+        <div class="input-row">
+            <input id="messageInput"
+                   placeholder="Type a message..."
+                   maxlength="1000"
+                   onkeydown="if(event.key==='Enter') sendMessage()">
+
+            <button class="send" onclick="sendMessage()">
+                Send
+            </button>
+        </div>
+
+        <div class="bottom-buttons">
+            <button class="skip" onclick="skipPerson()">
+                Skip Person →
+            </button>
+
+            <button class="report" onclick="reportPerson()">
+                Report
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+
+// DEMO MATCHES
+// These are sample profiles, not real users.
+
+const demoUsers = [
+  { name: "Alex", age: 18, location: "Central Luzon" },
+  { name: "Jamie", age: 19, location: "Metro Manila" },
+  { name: "Taylor", age: 21, location: "CALABARZON" },
+  { name: "Sam", age: 20, location: "Central Visayas" },
+  { name: "Jordan", age: 22, location: "Northern Mindanao" }
+];
+
+let currentUser = null;
+let currentPartner = null;
+let usedUsers = [];
+let messagesCount = 0;
+
+function nextStep(step) {
+
+    if (step === 1) {
+
+        const name = document.getElementById("name").value.trim();
+
+        if (!name) {
+            document.getElementById("error1").textContent =
+                "Please enter your name.";
+            return;
+        }
+    }
+
+    if (step === 2) {
+
+        const age = Number(document.getElementById("age").value);
+
+        if (!Number.isInteger(age) || age < 18)
+        {
+            document.getElementById("error2").textContent =
+                "You must be at least 18 years old to join catch up.";
+            return;
+        }
+    }
+
+    document.getElementById("step" + step)
+        .classList.remove("active");
+
+    document.getElementById("step" + (step + 1))
+        .classList.add("active");
+}
+
+function finishRegistration() {
+
+    const place = document.getElementById("location").value.trim();
+
+    if (!place) {
+        document.getElementById("error3").textContent =
+            "Please enter your city or region.";
+        return;
+    }
+
+    currentUser = {
+        name: document.getElementById("name").value.trim(),
+        age: Number(document.getElementById("age").value),
+        location: place
+    };
+
+    document.getElementById("registration")
+        .classList.remove("active");
+
+    document.getElementById("chatScreen")
+        .classList.add("active");
+
+    findPerson();
+}
+
+function findPerson() {
+
+    const available = demoUsers.filter(user =>
+        !usedUsers.includes(user.name) &&
+        user.age === currentUser.age
+    );
+
+    const messages = document.getElementById("messages");
+
+    messages.innerHTML = "";
+
+    if (available.length === 0) {
+
+        currentPartner = null;
+
+        document.getElementById("partnerName").textContent =
+            "No more matches";
+
+        document.getElementById("partnerInfo").textContent =
+            "Try again later.";
+
+        document.getElementById("partnerStatus").textContent =
+            "● Waiting";
+
+        document.getElementById("avatar").textContent = "?";
+
+        messages.innerHTML = `
+            <div class="empty">
+                <h3>No available matches</h3>
+                <p>There are no more demo users in your age group.</p>
+                <br>
+                <button class="primary" onclick="restartSearch()">
+                    Search Again
+                </button>
+            </div>
+        `;
+
+        return;
+    }
+
+    const index = Math.floor(Math.random() * available.length);
+
+    currentPartner = available[index];
+
+    usedUsers.push(currentPartner.name);
+
+    document.getElementById("partnerName").textContent =
+        currentPartner.name;
+
+    document.getElementById("partnerInfo").textContent =
+        currentPartner.age + " years old • " +
+        currentPartner.location;
+
+    document.getElementById("partnerStatus").textContent =
+        "● Demo profile";
+
+    document.getElementById("avatar").textContent =
+        currentPartner.name.charAt(0).toUpperCase();
+
+    messages.innerHTML = `
+        <div class="welcome">
+            You have been matched with ${escapeHTML(currentPartner.name)}.
+            <br>
+            Say hello and start chatting!
+        </div>
+    `;
+
+    messagesCount = 0;
+}
+
+function sendMessage() {
+
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+
+    if (!text || !currentPartner) return;
+
+    addMessage(text, "sent");
+
+    input.value = "";
+    messagesCount++;
+
+}
+
+function addMessage(text, type) {
+
+    const messages = document.getElementById("messages");
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "message " + type;
+    bubble.textContent = text;
+
+    messages.appendChild(bubble);
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function skipPerson() {
+
+    if (!currentPartner) return;
+
+    findPerson();
+}
+
+function restartSearch() {
+
+    usedUsers = [];
+    findPerson();
+}
+
+function reportPerson() {
+
+    if (!currentPartner) return;
+
+    alert("This demo profile has been reported. In a live version, reports will be sent to moderators.");
+
+    findPerson();
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+</script>
+
+</body>
+</html>
